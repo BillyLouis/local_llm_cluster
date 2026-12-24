@@ -2,6 +2,7 @@
 Implementation and configuration of local LLM using Ollama and Cluster of 4 PCs [ and maybe scaling to 16 PCs and 32 PCs ].
 For LLM Distributed inference over the network.
 
+## ######################  
 ## COMPONENTS:
 - [x] 4 Computers ai_machine(HEAD) & ai_node1 to ai_node(n):
 (3 PC and a supermicro server) and each has:
@@ -20,19 +21,21 @@ For LLM Distributed inference over the network.
   - [x] Install Subpanel in Garage
   - [x] Run 20 AWG wires from Subpanel to Home Office
   - [x] Powerup all components: 4 outlets with 20 AMP each
-     
-# CONGIGURATION:
+
+## ######################  
+# CONFIGURATION:
 ## Software implementation & configuration
 - [x] Install Ubuntu 22.04 on each machine
 - [x] Downloand and configure Drivers for the Mellanox ConnectX-3 cards
-- [ ] Establish network connection between all PCs at 40Gbps & enable routing for internet connection  
+- [x] Establish network connection between all PCs at 40Gbps & enable routing for internet connection  
 - [ ] Ollama Setup on all machines
 - [x] Launch Ollama on one machine
 - [x] Test Run LLMs of 26B parameters and less on one PC
-- [ ] Launch Ollama on all machines
-- [ ] Test Run LLMs on all machines separately
-- [ ] Launch Ray Across All Nodes
-- [ ] Start vLLM with Tensor Parallelism
+- [ ] Launch Ollama on all machines (Feature removed and replaced with llama.cpp)
+- [x] Test Run LLMs on all machines separately
+- [ ] Launch Ray Across All Nodes (Replaced with llama.cpp [RPC])
+- [ ] Launch llama.cpp [RPC] Across All Nodes
+- [ ] Start vLLM with Tensor Parallelism (ommit for llama.cpp [no use of Python, only C/C++])
 - [ ] Run LLM distributed Inference over the network on all machine **ACTING** as one PC 
 
 
@@ -43,12 +46,35 @@ For LLM Distributed inference over the network.
 
 - ISR Router configuration:
   - [x] Update software and licenses
-  - [ ] Configure out port for QSFP 40Gbps connection  & internet connection (routing) to Cisco Switch
+  - [x] Configure out port for QSFP 40Gbps connection  & internet connection (routing) to Cisco Switch
 
 
 - CISCO NEXUS 3172PQ configuration:
   - [x] Update software and licenses
-  - [ ] Configure 4 QSFP ports & Routing for the computers
+  - [x] Configure 4 QSFP ports & Routing for the computers
+
+
+
+
+## ######################
+# Detail Configuration:
+Network: [network_config.md](network/network_config.md)  
+Clustes: [cluster_config.md](network/cluster_config.md)
+
+####
+####
+
 
 💠 Working progress ...
 
+
+
+
+## Authors
+- [Billy Louis](): ROCE - Local Large Language Model Cluster.
+
+
+## Badges
+Hardware Team: [EULA.com](https://www.icertis.com/contracting-basics/the-importance-of-the-end-user-license-agreement/)
+
+[![EULA License](https://img.shields.io/badge/License-EULA-red.svg)](https://choosealicense.com/licenses/eula/)
