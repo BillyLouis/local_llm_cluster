@@ -1,6 +1,8 @@
 # local_llm_cluster
 Implementation and configuration of local LLM using Ollama and Cluster of 4 PCs [ and maybe scaling to 16 PCs and 32 PCs ].
 For LLM Distributed inference over the network.
+![alt text](Images/Screenshot_20261224_192554_llamacpp_broswer_qwen2.png)
+![alt text](Images/Screenshot_20261224_195544_RPC_llamacpp_asAClusterof4.png)
 
 ## ######################  
 ## COMPONENTS:
@@ -28,15 +30,18 @@ For LLM Distributed inference over the network.
 - [x] Install Ubuntu 22.04 on each machine
 - [x] Downloand and configure Drivers for the Mellanox ConnectX-3 cards
 - [x] Establish network connection between all PCs at 40Gbps & enable routing for internet connection  
-- [ ] Ollama Setup on all machines
+- [x] Ollama Setup on all machines
 - [x] Launch Ollama on one machine
 - [x] Test Run LLMs of 26B parameters and less on one PC
-- [ ] Launch Ollama on all machines (Feature removed and replaced with llama.cpp)
+- [x] Launch Ollama on all machines (Feature removed and replaced with llama.cpp)
 - [x] Test Run LLMs on all machines separately
-- [ ] Launch Ray Across All Nodes (Replaced with llama.cpp [RPC])
+- [x] Launch Ray Across All Nodes (Replaced with llama.cpp [RPC])
 - [ ] Launch llama.cpp [RPC] Across All Nodes
 - [ ] Start vLLM with Tensor Parallelism (ommit for llama.cpp [no use of Python, only C/C++])
 - [ ] Run LLM distributed Inference over the network on all machine **ACTING** as one PC 
+- [ ] Start simple (hello_world) CUDA/C/C++ programming to run in parralel on all 4 nodes
+- [ ] Fine Tuning the model
+- [ ] Add plugging and agents for the lottery project (https://github.com/BillyLouis/lottery2026)
 
 
 ## Hardware implementation & configuration
@@ -59,7 +64,7 @@ For LLM Distributed inference over the network.
 ## ######################
 # Detail Configuration:
 Network: [network_config.md](network/network_config.md)  
-Clustes: [cluster_config.md](network/cluster_config.md)
+Clusters: [cluster_config.md](network/cluster_config.md)
 
 ####
 ####
