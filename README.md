@@ -4,6 +4,13 @@ For LLM Distributed inference over the network.
 ![alt text](Images/Screenshot_20261224_192554_llamacpp_broswer_qwen2.png)
 ![alt text](Images/Screenshot_20261224_195544_RPC_llamacpp_asAClusterof4.png)
 
+## #########################
+# Dont forget to always run:
+- rpc-server inside ~/llama.cpp folder on node 2,3 and 4
+- The model itself inside the folder ~/models on node 1
+![alt text](Images/Screenshot_20261226_140142_RunRPCinside_llamacpp.png)
+
+
 ## ######################  
 ## COMPONENTS:
 - [x] 4 Computers ai_machine(HEAD) & ai_node1 to ai_node(n):
@@ -36,10 +43,10 @@ For LLM Distributed inference over the network.
 - [x] Launch Ollama on all machines (Feature removed and replaced with llama.cpp)
 - [x] Test Run LLMs on all machines separately
 - [x] Launch Ray Across All Nodes (Replaced with llama.cpp [RPC])
-- [ ] Launch llama.cpp [RPC] Across All Nodes
+- [x] Launch llama.cpp [RPC] Across All Nodes
 - [ ] Start vLLM with Tensor Parallelism (ommit for llama.cpp [no use of Python, only C/C++])
-- [ ] Run LLM distributed Inference over the network on all machine **ACTING** as one PC 
-- [ ] Start simple (hello_world) CUDA/C/C++ programming to run in parralel on all 4 nodes
+- [x] Run LLM distributed Inference over the network on all machine **ACTING** as one PC 
+- [ ] Start simple (hello_world) CUDA/C/C++ programming to run in parallel on all 4 nodes
 - [ ] Fine Tuning the model
 - [ ] Add plugging and agents for the lottery project (https://github.com/BillyLouis/lottery2026)
 

@@ -191,12 +191,77 @@ mkdir -p ~/models && cd ~/models
 wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'gpt-oss-120b-GGUF' 'resolve' 'main' 'UD-Q4_K_XL' 'gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf')"
 wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'gpt-oss-120b-GGUF' 'resolve' 'main' 'UD-Q4_K_XL' 'gpt-oss-120b-UD-Q4_K_XL-00002-of-00002.gguf')"
 
+# Run in Terminal (llama-cli):(Ommit Tesla P100)
+~/llama.cpp/build/bin/llama-cli -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 --device CUDA0,RPC0,RPC1,RPC3 -ngl 999 --tensor-split 24,24,24,24 -c 8192
+
+# Run in Browser (llama-server): using localhost:8080 (Broken for Tesla P100 us 0 insted of 6)
+~/llama.cpp/build/bin/llama-server -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,6,24 -c 8192 --host 0.0.0.0 --port 8080
+# Using 0 instead of 6: --tensor-split 24,24,24,0,24
+~/llama.cpp/build/bin/llama-server -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,0,24 -c 8192 --host 0.0.0.0 --port 8080
+# Best: (Based on the list-devices below)
+~/llama.cpp/build/bin/llama-server -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 --device CUDA0,RPC0,RPC1,RPC3 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --host 0.0.0.0 --port 8080
+
+
+### List devices from ai_node1:
+ai_node1@ai-node1:~/models$ ~/llama.cpp/build/bin/llama-server --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 --list-devices
+
+OUTPUT:
+Available devices:
+  CUDA0: Quadro P6000 (24428 MiB, 23824 MiB free)
+  RPC0: 10.100.0.12:50052 (24434 MiB, 24088 MiB free)
+  RPC1: 10.100.0.13:50052 (24434 MiB, 24088 MiB free)
+  RPC2: 10.100.0.14:50052 (12186 MiB, 11430 MiB free)
+  RPC3: 10.100.0.14:50052 (24436 MiB, 24247 MiB free)
+
+-------------------------------------------------------------------------------------------
+
+
+# DeepSeek-R1-Distill-Llama-70B (Q4_K_M, ~42.5 GB)
+# Download on ai_node1:
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s' 'huggingface.co' 'bartowski' 'DeepSeek-R1-Distill-Llama-70B-GGUF' 'resolve' 'main' 'DeepSeek-R1-Distill-Llama-70B-Q4_K_M.gguf')"
+
 # Run in Terminal (llama-cli):
-~/llama.cpp/build/bin/llama-cli -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --temp 1.0 --top-p 1.0
+~/llama.cpp/build/bin/llama-cli -m ~/models/DeepSeek-R1-Distill-Llama-70B-Q4_K_M.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192
 
 # Run in Browser (llama-server): using localhost:8080
-./build/bin/llama-server \
-~/llama.cpp/build/bin/llama-server -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --temp 1.0 --top-p 1.0 --host 0.0.0.0 --port 8080
+~/llama.cpp/build/bin/llama-server -m ~/models/DeepSeek-R1-Distill-Llama-70B-Q4_K_M.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192 --host 0.0.0.0 --port 8080
+
+-------------------------------------------------------------------------------------------
+
+# NVIDIA Nemotron 3 Super 120B (UD-Q4_K_M, ~82.5 GB — 3 Shards)
+# Download on ai_node1:
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'NVIDIA-Nemotron-3-Super-120B-A12B-GGUF' 'resolve' 'main' 'UD-Q4_K_M' 'NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00001-of-00003.gguf')"
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'NVIDIA-Nemotron-3-Super-120B-A12B-GGUF' 'resolve' 'main' 'UD-Q4_K_M' 'NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00002-of-00003.gguf')"
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'NVIDIA-Nemotron-3-Super-120B-A12B-GGUF' 'resolve' 'main' 'UD-Q4_K_M' 'NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00003-of-00003.gguf')"
+
+# Run in Terminal (llama-cli):
+~/llama.cpp/build/bin/llama-cli -m ~/models/NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00001-of-00003.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 --device CUDA0,RPC0,RPC1,RPC3 -ngl 999 --tensor-split 24,24,24,24 -c 8192
+
+# Run in Browser (llama-server): using localhost:8080
+~/llama.cpp/build/bin/llama-server -m ~/models/NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00001-of-00003.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 --device CUDA0,RPC0,RPC1,RPC3 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --host 0.0.0.0 --port 8080
+
+-------------------------------------------------------------------------------------------
+
+
+# Devstral 2 123B (Q4_K_M, ~74.9 GB — 2 Shards)
+# Download on ai_node1:
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'Devstral-2-123B-Instruct-2512-GGUF' 'resolve' 'main' 'Q4_K_M' 'Devstral-2-123B-Instruct-2512-Q4_K_M-00001-of-00002.gguf')"
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'Devstral-2-123B-Instruct-2512-GGUF' 'resolve' 'main' 'Q4_K_M' 'Devstral-2-123B-Instruct-2512-Q4_K_M-00002-of-00002.gguf')"
+
+# Run in Terminal (llama-cli):
+~/llama.cpp/build/bin/llama-cli -m ~/models/Devstral-2-123B-Instruct-2512-Q4_K_M-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192
+
+# Run in Browser (llama-server): using localhost:8080
+~/llama.cpp/build/bin/llama-server -m ~/models/Devstral-2-123B-Instruct-2512-Q4_K_M-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192 --host 0.0.0.0 --port 8080
+
+
+
+
+
+
 ```  
 
 
@@ -225,6 +290,7 @@ wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'gpt
 - Immediate Flag Optimizations (Boosts Prefill 2x–3x & Decode ~30–50%)
 - Speculative Decoding (The Only Way to 2.5x–3x Decode Speed on Dense 70B)
 - Eliminate Network Jitter: OS & 40GbE RoCE Network Tuning (Run on All 4 Nodes)
+- Network and machines hardening
 
 ```
 
