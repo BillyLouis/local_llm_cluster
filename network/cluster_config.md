@@ -43,6 +43,10 @@ cmake -B build \
 cmake --build build --config Release -j $(nproc)
 
 
+# in   -DCMAKE_CUDA_ARCHITECTURES="60;61" \
+# 60 & 61 because of 2 different cards with different architecture:
+# Nvidia Quadro P6000 24GB VRAM & Tesla P100 12GB VRAM.
+
 ```
 ####
 #### Step3A: Test a 32GB model like Gwen 32B on only one machine:
@@ -127,6 +131,104 @@ localhost:8080/
 ![alt text](images/Screenshot_20261224_195544_RPC_llamacpp_asAClusterof4.png)
 
 
+
+
+
+#### In the browser:
+```shell
+# Start RPC Server on all the children nodes (node 2,3 and 4)
+# Launch the coordinator in Terminal 1 (ai_node1)
+~/llama.cpp/build/bin/llama-server \
+  -m ~/models/Qwen2.5-32B-Instruct-Q4_K_M.gguf \
+  --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 \
+  -ngl 999 \
+  --tensor-split 24,24,24,24,12 \
+  -c 8192 \
+  --host 0.0.0.0 \
+  --port 8080
+
+# Open the browser and type:
+localhost:8080
+
+```
+![alt text](images/Screenshot_20261225_131831_inTheBrowser_4NodesCluster.png)
+
+![alt text](images/Screenshot_20261225_132410_ContextNumber2.png)
+
+
+## ########################################
+# Switching to Bigger Models (70B or more):
+```shell
+# Qwen3-Coder-Next (80B MoE) & Qwen 2.5 Coder 72B
+# Download (on ai_node1 only):
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'Qwen3-Coder-Next-GGUF' 'resolve' 'main' 'Qwen3-Coder-Next-UD-Q4_K_XL.gguf')"
+
+# Run in Terminal (llama-cli):
+~/llama.cpp/build/bin/llama-cli -m ~/models/Qwen3-Coder-Next-UD-Q4_K_XL.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 16384 --temp 1.0 --top-p 0.95 --min-p 0.01 --top-k 40
+
+# Run in Browser (llama-server): using localhost:8080
+~/llama.cpp/build/bin/llama-server -m ~/models/Qwen3-Coder-Next-UD-Q4_K_XL.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 16384 --temp 1.0 --top-p 0.95 --min-p 0.01 --top-k 40 --host 0.0.0.0 --port 8080
+------------------------------------------------------------------------------------------  
+
+# Llama 3.3 70B Instruct (Q4_K_M, ~42.5 GB)
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s' 'huggingface.co' 'bartowski' 'Llama-3.3-70B-Instruct-GGUF' 'resolve' 'main' 'Llama-3.3-70B-Instruct-Q4_K_M.gguf')"
+
+
+# Run in Terminal (llama-cli):
+~/llama.cpp/build/bin/llama-cli -m ~/models/Llama-3.3-70B-Instruct-Q4_K_M.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192
+
+# Run in Browser (llama-server): using localhost:8080
+~/llama.cpp/build/bin/llama-server -m ~/models/Llama-3.3-70B-Instruct-Q4_K_M.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24,12 -c 8192 --host 0.0.0.0 --port 8080
+-------------------------------------------------------------------------------------------
+
+# gpt-oss-120b:
+# (File size: ~63 GB — 2-part split GGUF from unsloth/gpt-oss-120b-GGUF;
+# point llama.cpp to 00001-of-00002.gguf and it automatically loads part 2)
+# Download on ai_node1:
+mkdir -p ~/models && cd ~/models
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'gpt-oss-120b-GGUF' 'resolve' 'main' 'UD-Q4_K_XL' 'gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf')"
+wget -c "$(printf 'https://%s/%s/%s/%s/%s/%s/%s' 'huggingface.co' 'unsloth' 'gpt-oss-120b-GGUF' 'resolve' 'main' 'UD-Q4_K_XL' 'gpt-oss-120b-UD-Q4_K_XL-00002-of-00002.gguf')"
+
+# Run in Terminal (llama-cli):
+~/llama.cpp/build/bin/llama-cli -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --temp 1.0 --top-p 1.0
+
+# Run in Browser (llama-server): using localhost:8080
+./build/bin/llama-server \
+~/llama.cpp/build/bin/llama-server -m ~/models/gpt-oss-120b-UD-Q4_K_XL-00001-of-00002.gguf --rpc 10.100.0.12:50052,10.100.0.13:50052,10.100.0.14:50052 -ngl 999 --tensor-split 24,24,24,24 -c 8192 --temp 1.0 --top-p 1.0 --host 0.0.0.0 --port 8080
+```  
+
+
+
+## ########################
+# Other Interesting Models:
+```text
+1. Best Speed + Intelligence (gpt-oss-120b or NVIDIA Nemotron 3 Super 120B at Q4_K_M): Uses ~60 GB of the 108 GB VRAM and only activates 5B–12B parameters per token, giving  much faster tok/s than a dense 70B model.
+
+2. Best Dense All-Rounder (Qwen 2.5 72B Instruct or Llama 3.3 70B Instruct at Q6_K or Q4_K_M): Fits comfortably inside 42–60 GB VRAM with massive room for long context windows.
+
+3. Best Pure Coding & Math (Qwen3-Coder-Next 80B or DeepSeek-R1-Distill-Llama-70B at Q6_K): Ideal for C++11, CUDA, and eigenvalue/FFT algorithm analysis.
+```
+![alt text](images/Screenshot_20261225_134255_Models1.png)
+![alt text](images/Screenshot_20261225_134255_Models2.png)
+![alt text](images/Screenshot_20261225_134255_Models3.png)
+![alt text](images/Screenshot_20261225_134255_Models4.png)
+
+
+
+
+## #####
+## TO DO
+```shell
+* Increase speed:
+- Immediate Flag Optimizations (Boosts Prefill 2x–3x & Decode ~30–50%)
+- Speculative Decoding (The Only Way to 2.5x–3x Decode Speed on Dense 70B)
+- Eliminate Network Jitter: OS & 40GbE RoCE Network Tuning (Run on All 4 Nodes)
+
+```
+
+## ##########
 ## Authors
 - [Billy Louis](): ROCE - Local Large Language Model Cluster.
 
